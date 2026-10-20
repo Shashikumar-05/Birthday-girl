@@ -1,6 +1,8 @@
 import React from 'react';
 import { ArrowDown, Heart, Sparkles } from 'lucide-react';
 import { ImageWithFallback } from './ImageWithFallback';
+import { SunflowerIcon } from './SunflowerIcon';
+import type { ThemeMode } from '../types';
 
 interface HeroSectionProps {
   girlfriendName: string;
@@ -9,6 +11,7 @@ interface HeroSectionProps {
   supportingMessage: string;
   ctaText: string;
   heroPhotoSrc: string;
+  theme?: ThemeMode;
   onEnterStory: () => void;
 }
 
@@ -19,8 +22,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   supportingMessage,
   ctaText,
   heroPhotoSrc,
+  theme = 'sunflower',
   onEnterStory,
 }) => {
+  const isSunflower = theme === 'sunflower';
+
   return (
     <section
       id="home"
@@ -33,11 +39,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center text-center">
         {/* Subtle Luxury Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-champagne/10 border border-champagne/25 backdrop-blur-md mb-6 animate-pulse-subtle">
-          <Sparkles className="w-3.5 h-3.5 text-champagne" />
+          {isSunflower ? (
+            <SunflowerIcon className="w-4 h-4" />
+          ) : (
+            <Sparkles className="w-3.5 h-3.5 text-champagne" />
+          )}
           <span className="font-cinzel text-xs tracking-[0.25em] text-champagne-light uppercase">
-            {badge || 'MADE WITH LOVE, JUST FOR YOU'}
+            {badge || (isSunflower ? 'YOU ARE MY SUNSHINE' : 'MADE WITH LOVE, JUST FOR YOU')}
           </span>
-          <Sparkles className="w-3.5 h-3.5 text-champagne" />
+          {isSunflower ? (
+            <SunflowerIcon className="w-4 h-4" />
+          ) : (
+            <Sparkles className="w-3.5 h-3.5 text-champagne" />
+          )}
         </div>
 
         {/* Main Heading */}
@@ -54,7 +68,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Girlfriend's Name in Elegant Script Typography */}
         <div className="my-2">
-          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-rose block filter drop-shadow-[0_2px_12px_rgba(201,130,145,0.4)]">
+          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-rose block filter drop-shadow-[0_2px_14px_rgba(var(--color-champagne),0.45)]">
             {girlfriendName || '[HER NAME]'}
           </span>
         </div>
@@ -66,6 +80,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Hero Photo Card - Framed Elegantly */}
         <div className="w-full max-w-sm sm:max-w-md md:max-w-lg mb-10 relative group">
+          {/* Decorative Blooming Full Sunflowers on Frame */}
+          {isSunflower && (
+            <>
+              <div className="absolute -top-3.5 -right-3.5 z-20 transition-transform duration-500 group-hover:scale-125 group-hover:rotate-12 filter drop-shadow-md">
+                <SunflowerIcon className="w-9 h-9" />
+              </div>
+              <div className="absolute -bottom-3.5 -left-3.5 z-20 transition-transform duration-500 group-hover:scale-125 group-hover:-rotate-12 filter drop-shadow-md">
+                <SunflowerIcon className="w-9 h-9" />
+              </div>
+            </>
+          )}
+
           <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/80 border border-champagne/30 bg-midnight-card">
             {/* Soft decorative inner border */}
             <div className="absolute inset-2 border border-champagne/20 rounded-xl pointer-events-none z-10" />

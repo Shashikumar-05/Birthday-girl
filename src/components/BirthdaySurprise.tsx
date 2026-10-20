@@ -1,30 +1,39 @@
 import React, { useState } from 'react';
-import type { SurpriseConfig } from '../types';
+import type { SurpriseConfig, ThemeMode } from '../types';
 import { ImageWithFallback } from './ImageWithFallback';
+import { SunflowerIcon } from './SunflowerIcon';
 import confetti from 'canvas-confetti';
 import { Gift, Sparkles, Heart, RotateCcw, PartyPopper } from 'lucide-react';
 
 interface BirthdaySurpriseProps {
   surprise: SurpriseConfig;
+  theme?: ThemeMode;
   onReliveStory: () => void;
 }
 
 export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
   surprise,
+  theme = 'sunflower',
   onReliveStory,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  // Trigger subtle celebratory rose-petal and gold shimmer effect
-  const triggerRosePetals = () => {
+  const isSunflower = theme === 'sunflower';
+
+  // Trigger celebratory confetti effect
+  const triggerConfetti = () => {
     try {
-      // First burst of warm rose petals
+      const palette = isSunflower
+        ? ['#FACC15', '#FBBF24', '#F59E0B', '#D97706', '#FEF08A', '#78350F', '#A3E635']
+        : ['#C98291', '#DF9FB0', '#50152B', '#D9B77E', '#F8F0E8'];
+
+      // First burst of warm petals
       confetti({
-        particleCount: 50,
-        spread: 70,
+        particleCount: 55,
+        spread: 75,
         origin: { y: 0.6 },
-        colors: ['#C98291', '#DF9FB0', '#50152B', '#D9B77E', '#F8F0E8'],
+        colors: palette,
         shapes: ['circle'],
         ticks: 200,
         gravity: 0.8,
@@ -34,21 +43,21 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
       // Second gentle shower after 200ms
       setTimeout(() => {
         confetti({
-          particleCount: 40,
+          particleCount: 45,
           angle: 60,
-          spread: 55,
+          spread: 60,
           origin: { x: 0.2, y: 0.65 },
-          colors: ['#D9B77E', '#EBD6B0', '#C98291'],
-          scalar: 0.9,
+          colors: isSunflower ? ['#FACC15', '#FEF08A', '#F59E0B'] : ['#D9B77E', '#EBD6B0', '#C98291'],
+          scalar: 0.95,
           ticks: 220,
         });
         confetti({
-          particleCount: 40,
+          particleCount: 45,
           angle: 120,
-          spread: 55,
+          spread: 60,
           origin: { x: 0.8, y: 0.65 },
-          colors: ['#D9B77E', '#EBD6B0', '#C98291'],
-          scalar: 0.9,
+          colors: isSunflower ? ['#FACC15', '#FEF08A', '#F59E0B'] : ['#D9B77E', '#EBD6B0', '#C98291'],
+          scalar: 0.95,
           ticks: 220,
         });
       }, 250);
@@ -65,7 +74,7 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
     setTimeout(() => {
       setIsOpen(true);
       setIsAnimating(false);
-      triggerRosePetals();
+      triggerConfetti();
     }, 600);
   };
 
@@ -80,8 +89,9 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
 
       {/* Initial Tagline */}
       <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-champagne/10 border border-champagne/25 text-champagne text-xs font-cinzel tracking-[0.25em] uppercase mb-4">
-        <Sparkles className="w-3.5 h-3.5" />
+        {isSunflower ? <span className="text-xs">🌻</span> : <Sparkles className="w-3.5 h-3.5" />}
         THE GRAND FINALE
+        {isSunflower ? <span className="text-xs">🌻</span> : <Sparkles className="w-3.5 h-3.5" />}
       </div>
 
       <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-ivory font-normal tracking-tight mb-4">
@@ -124,7 +134,11 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
 
               {/* Centered Bow Accent */}
               <div className="relative z-10 w-16 h-16 rounded-full bg-gradient-to-br from-champagne-light via-champagne to-champagne-dark border-2 border-ivory shadow-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
-                <Gift className="w-8 h-8 text-midnight" />
+                {isSunflower ? (
+                  <SunflowerIcon className="w-11 h-11 filter drop-shadow-md" animate={true} />
+                ) : (
+                  <Gift className="w-8 h-8 text-midnight" />
+                )}
               </div>
 
               {/* Shimmer animation */}
@@ -136,7 +150,11 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
             onClick={handleOpenGift}
             className="mt-8 inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-champagne text-midnight font-cinzel text-xs tracking-[0.2em] uppercase font-semibold shadow-xl shadow-champagne/20 hover:bg-champagne-light hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-champagne"
           >
-            <PartyPopper className="w-4 h-4 text-burgundy" />
+            {isSunflower ? (
+              <SunflowerIcon className="w-4 h-4" />
+            ) : (
+              <PartyPopper className="w-4 h-4 text-burgundy" />
+            )}
             <span>Open Your Surprise</span>
           </button>
         </div>
@@ -145,8 +163,12 @@ export const BirthdaySurprise: React.FC<BirthdaySurpriseProps> = ({
         <div className="glass-card rounded-3xl p-6 sm:p-10 md:p-12 max-w-3xl mx-auto border-champagne/40 bg-gradient-to-b from-burgundy/30 via-midnight-card to-midnight shadow-2xl animate-fadeIn">
           {/* Top Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-champagne/15 border border-champagne/30 text-champagne text-xs font-cinzel tracking-widest mb-4">
-            <Heart className="w-3.5 h-3.5 text-rose fill-rose" />
-            <span>UNWRAPPED WITH LOVE</span>
+            {isSunflower ? (
+              <SunflowerIcon className="w-4 h-4" />
+            ) : (
+              <Heart className="w-3.5 h-3.5 text-rose fill-rose" />
+            )}
+            <span>{isSunflower ? 'MY SUNFLOWER, UNWRAPPED WITH LOVE' : 'UNWRAPPED WITH LOVE'}</span>
           </div>
 
           <h3 className="font-serif text-2xl sm:text-4xl md:text-5xl text-gold-gradient font-medium mb-4">

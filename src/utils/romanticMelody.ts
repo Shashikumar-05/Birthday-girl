@@ -68,6 +68,16 @@ class RomanticSynthesizer {
     filter.connect(noteGain);
     noteGain.connect(this.masterGain);
 
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        filter.disconnect();
+        noteGain.disconnect();
+      } catch {
+        // Safe fallback
+      }
+    };
+
     osc.start(startTime);
     osc.stop(startTime + duration + 0.1);
   }

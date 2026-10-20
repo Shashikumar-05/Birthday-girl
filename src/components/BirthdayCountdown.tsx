@@ -1,25 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { calculateBirthdayCountdown } from '../utils/dateUtils';
 import type { CountdownResult } from '../utils/dateUtils';
+import type { ThemeMode } from '../types';
+import { SunflowerIcon } from './SunflowerIcon';
 import { Sparkles, Gift, Calendar, Heart } from 'lucide-react';
 
 interface BirthdayCountdownProps {
   birthdayDate: string;
   girlfriendName: string;
+  theme?: ThemeMode;
 }
 
 export const BirthdayCountdown: React.FC<BirthdayCountdownProps> = ({
   birthdayDate,
   girlfriendName,
+  theme = 'sunflower',
 }) => {
   const [countdown, setCountdown] = useState<CountdownResult>(() =>
     calculateBirthdayCountdown(birthdayDate)
   );
 
-  useEffect(() => {
-    // Immediate calculation
+  const [prevDate, setPrevDate] = useState(birthdayDate);
+  if (birthdayDate !== prevDate) {
+    setPrevDate(birthdayDate);
     setCountdown(calculateBirthdayCountdown(birthdayDate));
+  }
 
+  const isSunflower = theme === 'sunflower';
+
+  useEffect(() => {
     const interval = setInterval(() => {
       setCountdown(calculateBirthdayCountdown(birthdayDate));
     }, 1000);
@@ -49,13 +58,13 @@ export const BirthdayCountdown: React.FC<BirthdayCountdownProps> = ({
       <div className="py-8 max-w-2xl mx-auto px-4">
         <div className="glass-card rounded-3xl p-8 text-center border-champagne/40 bg-gradient-to-b from-burgundy/40 via-midnight-card to-midnight relative overflow-hidden shadow-2xl shadow-champagne/10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-champagne/20 border border-champagne/40 text-champagne-light text-xs font-cinzel tracking-widest mb-4 animate-pulse">
-            <Sparkles className="w-4 h-4 text-champagne" />
+            {isSunflower ? <SunflowerIcon className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-champagne" />}
             TODAY IS THE DAY!
-            <Sparkles className="w-4 h-4 text-champagne" />
+            {isSunflower ? <SunflowerIcon className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-champagne" />}
           </div>
 
           <h3 className="font-serif text-3xl md:text-5xl text-gold-gradient font-medium mb-3">
-            Happy Birthday, {girlfriendName || 'My Love'}!
+            Happy Birthday, {girlfriendName || (isSunflower ? 'My Sunflower' : 'My Love')}!
           </h3>
 
           <p className="font-sans text-sm md:text-base text-ivory-muted max-w-md mx-auto mb-6">
@@ -65,7 +74,11 @@ export const BirthdayCountdown: React.FC<BirthdayCountdownProps> = ({
           <div className="inline-flex items-center gap-2 text-xs font-cinzel tracking-widest text-champagne">
             <Gift className="w-4 h-4" />
             <span>Celebrate Every Second</span>
-            <Heart className="w-4 h-4 text-rose fill-rose" />
+            {isSunflower ? (
+              <SunflowerIcon className="w-4 h-4" />
+            ) : (
+              <Heart className="w-4 h-4 text-rose fill-rose" />
+            )}
           </div>
         </div>
       </div>
@@ -79,11 +92,11 @@ export const BirthdayCountdown: React.FC<BirthdayCountdownProps> = ({
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-champagne/60 to-transparent" />
 
         <div className="flex items-center justify-center gap-2 text-champagne mb-2">
-          <Sparkles className="w-4 h-4 text-champagne" />
+          {isSunflower ? <SunflowerIcon className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-champagne" />}
           <span className="font-cinzel text-xs tracking-[0.25em] text-champagne uppercase">
-            Counting Down To Your Special Day
+            {isSunflower ? "Counting Down To My Sunflower's Special Day" : 'Counting Down To Your Special Day'}
           </span>
-          <Sparkles className="w-4 h-4 text-champagne" />
+          {isSunflower ? <SunflowerIcon className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-champagne" />}
         </div>
 
         <p className="font-serif text-sm text-ivory-muted/80 mb-6">

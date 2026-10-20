@@ -17,7 +17,13 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
 }) => {
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [imgError, setImgError] = useState(false);
+  const [prevPhotoId, setPrevPhotoId] = useState(photo?.id);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  if (photo?.id !== prevPhotoId) {
+    setPrevPhotoId(photo?.id);
+    setImgError(false);
+  }
 
   // Find index of current photo
   const currentIndex = photos.findIndex((p) => p.id === photo?.id);
@@ -65,10 +71,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
     };
   }, [photo, onClose, handlePrev, handleNext]);
 
-  // Reset error state on photo change
-  useEffect(() => {
-    setImgError(false);
-  }, [photo?.id]);
+
 
   if (!photo) return null;
 

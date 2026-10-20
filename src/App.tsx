@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { INITIAL_BIRTHDAY_DATA } from './config/birthdayData';
-import type { BirthdayWebsiteConfig, PhotoItem } from './types';
+import type { BirthdayWebsiteConfig, PhotoItem, ThemeMode } from './types';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
 import { Navigation } from './components/Navigation';
 import { HeroSection } from './components/HeroSection';
@@ -20,7 +20,12 @@ export const App: React.FC = () => {
     try {
       const saved = localStorage.getItem('cinematic_birthday_config');
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return {
+          ...INITIAL_BIRTHDAY_DATA,
+          ...parsed,
+          theme: parsed.theme || 'sunflower',
+        };
       }
     } catch {
       // Use initial defaults
@@ -30,6 +35,35 @@ export const App: React.FC = () => {
 
   const [activeLightboxPhoto, setActiveLightboxPhoto] = useState<PhotoItem | null>(null);
   const [customizerOpen, setCustomizerOpen] = useState(false);
+  const [customizerInitialTab, setCustomizerInitialTab] = useState<'theme' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy'>('theme');
+
+  const handleOpenAddChapter = () => {
+    setCustomizerInitialTab('chapters');
+    setCustomizerOpen(true);
+  };
+
+  const handleOpenAddPhoto = () => {
+    setCustomizerInitialTab('photos');
+    setCustomizerOpen(true);
+  };
+
+  const handleOpenEditLetter = () => {
+    setCustomizerInitialTab('letter');
+    setCustomizerOpen(true);
+  };
+
+  const handleOpenMusicSettings = () => {
+    setCustomizerInitialTab('music');
+    setCustomizerOpen(true);
+  };
+
+  const activeTheme: ThemeMode = config.theme || 'sunflower';
+
+  // Apply theme class to document body / html so scrollbar and global variables update seamlessly
+  useEffect(() => {
+    document.documentElement.classList.remove('theme-sunflower', 'theme-classic');
+    document.documentElement.classList.add(`theme-${activeTheme}`);
+  }, [activeTheme]);
 
   // Sync state changes with localStorage
   const handleSaveConfig = (newConfig: BirthdayWebsiteConfig) => {
@@ -39,6 +73,14 @@ export const App: React.FC = () => {
     } catch {
       // Ignore storage errors
     }
+  };
+
+  const handleToggleTheme = () => {
+    const nextTheme: ThemeMode = activeTheme === 'sunflower' ? 'classic' : 'sunflower';
+    handleSaveConfig({
+      ...config,
+      theme: nextTheme,
+    });
   };
 
   const handleResetDefaults = () => {
@@ -58,14 +100,16 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-midnight text-ivory font-sans selection:bg-champagne/30 selection:text-champagne-light">
+    <div className={`relative min-h-screen bg-midnight text-ivory font-sans selection:bg-champagne/30 selection:text-champagne-light theme-${activeTheme}`}>
       {/* Background Stardust & Particle Canvas */}
-      <StarfieldCanvas />
+      <StarfieldCanvas theme={activeTheme} />
 
       {/* Luxury Sticky Navigation */}
       <Navigation
         girlfriendName={config.personal.girlfriendName}
+        theme={activeTheme}
         onOpenCustomizer={() => setCustomizerOpen(true)}
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="relative z-10">
@@ -77,6 +121,7 @@ export const App: React.FC = () => {
           supportingMessage={config.hero.supportingMessage}
           ctaText={config.hero.ctaText}
           heroPhotoSrc={config.hero.heroPhotoSrc}
+          theme={activeTheme}
           onEnterStory={() => scrollToSection('story')}
         />
 
@@ -84,31 +129,39 @@ export const App: React.FC = () => {
         <BirthdayCountdown
           birthdayDate={config.personal.birthdayDate}
           girlfriendName={config.personal.girlfriendName}
+          theme={activeTheme}
         />
 
-        {/* Complete Love Story Timeline (Chapters 01 - 06) */}
+        {/* Complete Love Story Timeline (Chapters 01 - 10 with Dates & Calendar) */}
         <StoryTimeline
           chapters={config.chapters}
           photos={config.photos}
+          theme={activeTheme}
           onPhotoClick={(photo) => setActiveLightboxPhoto(photo)}
+          onAddChapter={handleOpenAddChapter}
         />
 
         {/* Editorial Responsive Memory Gallery */}
         <MemoryGallery
           photos={config.photos}
           chapters={config.chapters}
+          theme={activeTheme}
           onPhotoClick={(photo) => setActiveLightboxPhoto(photo)}
+          onAddPhoto={handleOpenAddPhoto}
         />
 
         {/* Personal Love Letter */}
         <LoveLetter
           loveLetter={config.loveLetter}
           yourName={config.personal.yourName}
+          theme={activeTheme}
+          onEditLetter={handleOpenEditLetter}
         />
 
         {/* Interactive Birthday Surprise Gift Box */}
         <BirthdaySurprise
           surprise={config.surprise}
+          theme={activeTheme}
           onReliveStory={() => scrollToSection('story')}
         />
       </main>
@@ -120,7 +173,10 @@ export const App: React.FC = () => {
       />
 
       {/* Floating Music Player */}
-      <MusicPlayer music={config.music} />
+      <MusicPlayer
+        music={config.music}
+        onOpenMusicSettings={handleOpenMusicSettings}
+      />
 
       {/* Full-screen Photo Lightbox Modal */}
       {activeLightboxPhoto && (
@@ -133,13 +189,16 @@ export const App: React.FC = () => {
       )}
 
       {/* Personalization and Launch Checklist Modal */}
-      <CustomizerModal
-        isOpen={customizerOpen}
-        onClose={() => setCustomizerOpen(false)}
-        config={config}
-        onSaveConfig={handleSaveConfig}
-        onResetDefaults={handleResetDefaults}
-      />
+      {customizerOpen && (
+        <CustomizerModal
+          isOpen={customizerOpen}
+          onClose={() => setCustomizerOpen(false)}
+          config={config}
+          initialTab={customizerInitialTab}
+          onSaveConfig={handleSaveConfig}
+          onResetDefaults={handleResetDefaults}
+        />
+      )}
     </div>
   );
 };

@@ -14,6 +14,14 @@ export const Footer: React.FC<FooterProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <footer className="relative bg-midnight-card/80 border-t border-champagne/15 py-16 px-6 text-center overflow-hidden">
       {/* Background ambient lighting */}
@@ -36,15 +44,15 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Navigation Anchors */}
         <div className="flex flex-wrap justify-center gap-6 text-xs font-cinzel tracking-widest text-ivory-muted/70 mb-10">
-          <a href="#home" className="hover:text-champagne transition-colors">Home</a>
+          <a href="#home" onClick={(e) => handleNavClick(e, 'home')} className="hover:text-champagne transition-colors">Home</a>
           <span>•</span>
-          <a href="#story" className="hover:text-champagne transition-colors">Our Story</a>
+          <a href="#story" onClick={(e) => handleNavClick(e, 'story')} className="hover:text-champagne transition-colors">Our Story</a>
           <span>•</span>
-          <a href="#memories" className="hover:text-champagne transition-colors">Memories</a>
+          <a href="#memories" onClick={(e) => handleNavClick(e, 'memories')} className="hover:text-champagne transition-colors">Memories</a>
           <span>•</span>
-          <a href="#letter" className="hover:text-champagne transition-colors">Love Letter</a>
+          <a href="#letter" onClick={(e) => handleNavClick(e, 'letter')} className="hover:text-champagne transition-colors">Love Letter</a>
           <span>•</span>
-          <a href="#surprise" className="hover:text-champagne transition-colors">Surprise</a>
+          <a href="#surprise" onClick={(e) => handleNavClick(e, 'surprise')} className="hover:text-champagne transition-colors">Surprise</a>
         </div>
 
         {/* Back to top text link */}

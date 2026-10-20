@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Heart, Sliders, ChevronUp } from 'lucide-react';
+import { Menu, X, Heart, Sliders, ChevronUp, Sparkles } from 'lucide-react';
+import { SunflowerIcon } from './SunflowerIcon';
+import type { ThemeMode } from '../types';
 
 interface NavigationProps {
   girlfriendName: string;
+  theme: ThemeMode;
   onOpenCustomizer: () => void;
+  onToggleTheme: () => void;
 }
 
 export const Navigation: React.FC<NavigationProps> = ({
   girlfriendName,
+  theme,
   onOpenCustomizer,
+  onToggleTheme,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,6 +60,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isSunflower = theme === 'sunflower';
+
   return (
     <>
       <header
@@ -71,12 +79,16 @@ export const Navigation: React.FC<NavigationProps> = ({
             className="flex items-center gap-2.5 group focus:outline-none focus:ring-1 focus:ring-champagne rounded-lg px-2 py-1"
             aria-label="Return to top of page"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-burgundy to-midnight border border-champagne/40 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-              <Heart className="w-4 h-4 text-champagne fill-champagne/20 group-hover:fill-champagne transition-colors" />
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-burgundy to-midnight border border-champagne/40 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-sm shadow-champagne/10">
+              {isSunflower ? (
+                <SunflowerIcon className="w-5 h-5" animate={true} />
+              ) : (
+                <Heart className="w-4 h-4 text-champagne fill-champagne/20 group-hover:fill-champagne transition-colors" />
+              )}
             </div>
             <div className="flex flex-col">
               <span className="font-cinzel text-xs md:text-sm tracking-[0.2em] text-champagne-light uppercase">
-                Forever Yours
+                {isSunflower ? 'My Sunflower' : 'Forever Yours'}
               </span>
               <span className="font-script text-base md:text-lg text-rose leading-none -mt-1">
                 {girlfriendName || 'My Love'}
@@ -85,7 +97,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8" aria-label="Main Navigation">
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main Navigation">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -97,6 +109,25 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-gradient-to-r from-champagne to-rose transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
+
+            {/* Quick Theme Switcher Pill */}
+            <button
+              onClick={onToggleTheme}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-cinzel tracking-wider border transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-champagne ${
+                isSunflower
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-400/40 hover:bg-amber-500/25'
+                  : 'bg-champagne/15 text-champagne-light border-champagne/35 hover:bg-champagne/25'
+              }`}
+              title={isSunflower ? 'Switch to Classic Midnight Theme' : 'Switch to Golden Sunflower Theme'}
+              aria-label={`Current theme: ${theme}. Click to switch theme.`}
+            >
+              {isSunflower ? (
+                <SunflowerIcon className="w-3.5 h-3.5" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5" />
+              )}
+              <span className="capitalize">{isSunflower ? 'Sunflower' : 'Classic'}</span>
+            </button>
 
             {/* Quick Personalize / Checklist Button */}
             <button
@@ -111,7 +142,21 @@ export const Navigation: React.FC<NavigationProps> = ({
           </nav>
 
           {/* Mobile Menu & Quick Settings Buttons */}
-          <div className="flex items-center gap-3 md:hidden">
+          <div className="flex items-center gap-2.5 md:hidden">
+            {/* Mobile Theme Toggle */}
+            <button
+              onClick={onToggleTheme}
+              className="p-2 rounded-full text-champagne bg-midnight-card border border-champagne/25 focus:outline-none focus:ring-1 focus:ring-champagne"
+              title="Toggle Sunflower / Classic Theme"
+              aria-label="Toggle theme"
+            >
+              {isSunflower ? (
+                <SunflowerIcon className="w-4 h-4" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-champagne" />
+              )}
+            </button>
+
             <button
               onClick={onOpenCustomizer}
               className="p-2 rounded-full text-champagne bg-midnight-card border border-champagne/25 focus:outline-none focus:ring-1 focus:ring-champagne"
@@ -149,7 +194,27 @@ export const Navigation: React.FC<NavigationProps> = ({
                   {link.name}
                 </a>
               ))}
-              <div className="pt-2">
+              <div className="pt-2 flex flex-col gap-2">
+                <button
+                  onClick={() => {
+                    onToggleTheme();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-cinzel tracking-wider text-champagne bg-champagne/10 border border-champagne/30"
+                >
+                  {isSunflower ? (
+                    <>
+                      <SunflowerIcon className="w-4 h-4" />
+                      <span>Active: Sunflower Gold Theme</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Active: Classic Midnight Theme</span>
+                    </>
+                  )}
+                  <span className="text-[10px] text-ivory-muted opacity-80">(Tap to switch)</span>
+                </button>
+
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);

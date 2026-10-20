@@ -15,6 +15,8 @@ export interface StoryChapter {
   number: string;
   title: string;
   subtitle: string;
+  date?: string; // Formatted date or milestone, e.g. "October 14, 2023" or "Forever & Always"
+  calendarDate?: string; // Optional YYYY-MM-DD date for date pickers
   description?: string;
   quote?: string;
   closingText?: string;
@@ -50,7 +52,10 @@ export interface MusicConfig {
   artist: string;
 }
 
+export type ThemeMode = 'sunflower' | 'classic';
+
 export interface BirthdayWebsiteConfig {
+  theme?: ThemeMode;
   personal: PersonalDetails;
   hero: {
     badge: string;
@@ -65,3 +70,4 @@ export interface BirthdayWebsiteConfig {
   surprise: SurpriseConfig;
   music: MusicConfig;
 }
+

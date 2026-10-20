@@ -1,16 +1,23 @@
 import React from 'react';
-import type { LoveLetterConfig } from '../types';
-import { Sparkles, Heart } from 'lucide-react';
+import type { LoveLetterConfig, ThemeMode } from '../types';
+import { SunflowerIcon } from './SunflowerIcon';
+import { Sparkles, Heart, Edit3 } from 'lucide-react';
 
 interface LoveLetterProps {
   loveLetter: LoveLetterConfig;
   yourName: string;
+  theme?: ThemeMode;
+  onEditLetter?: () => void;
 }
 
 export const LoveLetter: React.FC<LoveLetterProps> = ({
   loveLetter,
   yourName,
+  theme = 'sunflower',
+  onEditLetter,
 }) => {
+  const isSunflower = theme === 'sunflower';
+
   return (
     <section id="letter" className="relative py-28 px-6 md:px-12 max-w-5xl mx-auto">
       {/* Background radial atmosphere */}
@@ -19,8 +26,9 @@ export const LoveLetter: React.FC<LoveLetterProps> = ({
       {/* Section Header */}
       <div className="text-center mb-16 relative z-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-champagne/10 border border-champagne/20 text-champagne text-xs font-cinzel tracking-[0.25em] uppercase mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
+          {isSunflower ? <SunflowerIcon className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
           WORDS FROM THE SOUL
+          {isSunflower ? <SunflowerIcon className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
         </div>
         <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-ivory font-normal tracking-tight">
           {loveLetter.title || 'A LETTER FROM MY HEART'}
@@ -35,23 +43,38 @@ export const LoveLetter: React.FC<LoveLetterProps> = ({
         {/* Under-glow and decorative outer border */}
         <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-br from-champagne/30 via-burgundy/40 to-champagne/20 blur-lg opacity-60" />
 
-        <div className="relative bg-[#FBF5EE] text-[#1E1920] rounded-2xl md:rounded-3xl p-8 sm:p-12 md:p-16 shadow-2xl border border-champagne/40">
+        <div className="relative bg-ivory-paper text-[#1E1920] rounded-2xl md:rounded-3xl p-8 sm:p-12 md:p-16 shadow-2xl border border-champagne/40">
           {/* Subtle Vintage Watermark / Corner Filigree */}
-          <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#D9B77E]/50" />
-          <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-[#D9B77E]/50" />
-          <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-[#D9B77E]/50" />
-          <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[#D9B77E]/50" />
+          {isSunflower ? (
+            <>
+              <div className="absolute top-4 left-4 opacity-50"><SunflowerIcon className="w-5 h-5" /></div>
+              <div className="absolute top-4 right-4 opacity-50"><SunflowerIcon className="w-5 h-5" /></div>
+              <div className="absolute bottom-4 left-4 opacity-50"><SunflowerIcon className="w-5 h-5" /></div>
+              <div className="absolute bottom-4 right-4 opacity-50"><SunflowerIcon className="w-5 h-5" /></div>
+            </>
+          ) : (
+            <>
+              <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-champagne/50" />
+              <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-champagne/50" />
+              <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-champagne/50" />
+              <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-champagne/50" />
+            </>
+          )}
 
           {/* Golden Wax Seal Emblem at top */}
           <div className="flex justify-center mb-10">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#801937] via-[#50152B] to-[#340C1A] border-2 border-[#D9B77E] flex items-center justify-center shadow-md shadow-black/20 group hover:scale-105 transition-transform">
-              <Heart className="w-6 h-6 text-[#FBF5EE] fill-[#FBF5EE]/90" />
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-burgundy via-burgundy-dark to-midnight border-2 border-champagne flex items-center justify-center shadow-lg shadow-black/25 group hover:scale-110 transition-transform">
+              {isSunflower ? (
+                <SunflowerIcon className="w-10 h-10 filter drop-shadow-md" animate={true} />
+              ) : (
+                <Heart className="w-7 h-7 text-ivory fill-ivory/90" />
+              )}
             </div>
           </div>
 
           {/* Salutation */}
           <div className="mb-6">
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#50152B] font-medium tracking-tight">
+            <h3 className="font-serif text-2xl sm:text-3xl text-burgundy font-medium tracking-tight">
               {loveLetter.salutation || 'My love,'}
             </h3>
           </div>
@@ -66,16 +89,29 @@ export const LoveLetter: React.FC<LoveLetterProps> = ({
           </div>
 
           {/* Closing & Sign-off */}
-          <div className="mt-12 pt-6 border-t border-[#D9B77E]/30 flex flex-col items-end text-right">
-            <span className="font-serif text-base text-[#50152B] italic mb-1">
+          <div className="mt-12 pt-6 border-t border-champagne/30 flex flex-col items-end text-right">
+            <span className="font-serif text-base text-burgundy italic mb-1">
               {loveLetter.closing || 'With all my love,'}
             </span>
-            <span className="font-script text-3xl sm:text-4xl text-[#50152B] tracking-wide">
+            <span className="font-script text-3xl sm:text-4xl text-burgundy tracking-wide">
               {yourName || loveLetter.signature || '[YOUR NAME]'}
             </span>
           </div>
         </div>
       </div>
+
+      {/* Edit Love Letter Button */}
+      {onEditLetter && (
+        <div className="text-center mt-10 relative z-10">
+          <button
+            onClick={onEditLetter}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-champagne/15 hover:bg-champagne/25 text-champagne border border-champagne/35 text-xs font-cinzel tracking-wider uppercase transition-all duration-300 shadow-md hover:scale-105 group"
+          >
+            <Edit3 className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" />
+            <span>Edit Love Letter</span>
+          </button>
+        </div>
+      )}
     </section>
   );
 };

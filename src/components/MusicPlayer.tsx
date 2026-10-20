@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { MusicConfig } from '../types';
-import { Play, Pause, Volume2, VolumeX, AlertCircle } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, AlertCircle, Music } from 'lucide-react';
 import { romanticSynthesizer } from '../utils/romanticMelody';
 
 interface MusicPlayerProps {
   music: MusicConfig;
+  onOpenMusicSettings?: () => void;
 }
 
-export const MusicPlayer: React.FC<MusicPlayerProps> = ({ music }) => {
+export const MusicPlayer: React.FC<MusicPlayerProps> = ({ music, onOpenMusicSettings }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
@@ -175,6 +176,18 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ music }) => {
               className="w-16 sm:w-20 accent-champagne h-1.5 bg-midnight rounded-lg cursor-pointer"
               aria-label="Volume slider"
             />
+
+            {/* Song Settings / Change Song Button */}
+            {onOpenMusicSettings && (
+              <button
+                onClick={onOpenMusicSettings}
+                title="Change or upload song"
+                className="text-ivory-muted hover:text-champagne p-1 transition-colors focus:outline-none ml-1 hover:scale-110"
+                aria-label="Change background song"
+              >
+                <Music className="w-3.5 h-3.5 text-champagne/80" />
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
-import type { PhotoItem, StoryChapter } from '../types';
+import type { PhotoItem, StoryChapter, ThemeMode } from '../types';
 import { ImageWithFallback } from './ImageWithFallback';
-import { Maximize2, Sparkles, Calendar } from 'lucide-react';
+import { SunflowerIcon } from './SunflowerIcon';
+import { Maximize2, Sparkles, Calendar, Plus } from 'lucide-react';
 
 interface MemoryGalleryProps {
   photos: PhotoItem[];
   chapters: StoryChapter[];
+  theme?: ThemeMode;
   onPhotoClick: (photo: PhotoItem) => void;
+  onAddPhoto?: () => void;
 }
 
 export const MemoryGallery: React.FC<MemoryGalleryProps> = ({
   photos,
   chapters,
+  theme = 'sunflower',
   onPhotoClick,
+  onAddPhoto,
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  const isSunflower = theme === 'sunflower';
 
   const filteredPhotos =
     selectedFilter === 'all'
@@ -26,8 +32,9 @@ export const MemoryGallery: React.FC<MemoryGalleryProps> = ({
       {/* Header */}
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-champagne/10 border border-champagne/20 text-champagne text-xs font-cinzel tracking-[0.25em] uppercase mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
+          {isSunflower ? <SunflowerIcon className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
           GALLERY OF MOMENTS
+          {isSunflower ? <SunflowerIcon className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
         </div>
         <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-ivory font-normal tracking-tight">
           Our Cherished Gallery
@@ -66,6 +73,17 @@ export const MemoryGallery: React.FC<MemoryGalleryProps> = ({
               </button>
             );
           })}
+
+          {onAddPhoto && (
+            <button
+              onClick={onAddPhoto}
+              className="px-4 py-1.5 rounded-full text-xs font-cinzel tracking-wider transition-all duration-300 bg-champagne/15 hover:bg-champagne/25 text-champagne border border-champagne/35 inline-flex items-center gap-1.5 hover:scale-105 shadow-sm"
+              title="Add a new photo to our memories"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>+ Add Extra Photo</span>
+            </button>
+          )}
         </div>
       </div>
 
