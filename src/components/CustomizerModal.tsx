@@ -17,15 +17,17 @@ import {
   Tag,
   Image as ImageIcon,
   Music,
+  Database,
 } from 'lucide-react';
 
 interface CustomizerModalProps {
   isOpen: boolean;
   onClose: () => void;
   config: BirthdayWebsiteConfig;
-  initialTab?: 'theme' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy';
+  initialTab?: 'theme' | 'hero' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy';
   onSaveConfig: (newConfig: BirthdayWebsiteConfig) => void;
   onResetDefaults: () => void;
+  onOpenVault?: () => void;
 }
 
 export const CustomizerModal: React.FC<CustomizerModalProps> = ({
@@ -35,11 +37,21 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
   initialTab = 'theme',
   onSaveConfig,
   onResetDefaults,
+  onOpenVault,
 }) => {
-  const [activeTab, setActiveTab] = useState<'theme' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'theme' | 'hero' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy'>(initialTab);
 
   // Local state for theme
   const [theme, setTheme] = useState<ThemeMode>(config.theme || 'sunflower');
+
+  // Local state for hero section
+  const [heroBadge, setHeroBadge] = useState(config.hero?.badge || 'MADE WITH LOVE, JUST FOR YOU');
+  const [heroHeading, setHeroHeading] = useState(config.hero?.heading || 'Happy Birthday, My Love.');
+  const [heroSupportingMessage, setHeroSupportingMessage] = useState(
+    config.hero?.supportingMessage || 'Of all the stories in this world, ours will always be my favourite.'
+  );
+  const [heroCtaText, setHeroCtaText] = useState(config.hero?.ctaText || 'ENTER OUR STORY');
+  const [heroPhotoSrc, setHeroPhotoSrc] = useState(config.hero?.heroPhotoSrc || '/images/hero-photo.jpg');
 
   // Local state for editable details
   const [girlfriendName, setGirlfriendName] = useState(config.personal.girlfriendName);
@@ -53,6 +65,8 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
     title: 'Our Melody (Romantic Cinematic)',
     artist: 'Acoustic Piano & Strings',
   });
+
+
 
 
   // Local state for checklist items
@@ -84,6 +98,69 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
     setTimeout(() => setSavedSuccess(false), 2500);
   };
 
+  const handleHeroPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const compressedUrl = await compressImageFile(file, 1600, 0.85);
+        setHeroPhotoSrc(compressedUrl);
+        const updatedHero = {
+          badge: heroBadge,
+          heading: heroHeading,
+          supportingMessage: heroSupportingMessage,
+          ctaText: heroCtaText,
+          heroPhotoSrc: compressedUrl,
+        };
+        onSaveConfig({
+          ...config,
+          personal: {
+            ...config.personal,
+            girlfriendName,
+            yourName,
+            birthdayDate,
+            firstPhotoDate,
+          },
+          hero: updatedHero,
+          chapters,
+          loveLetter,
+          music,
+        });
+        setSavedSuccess(true);
+        setTimeout(() => setSavedSuccess(false), 2500);
+      } catch (err) {
+        console.warn('Hero photo compression failed', err);
+      } finally {
+        e.target.value = '';
+      }
+    }
+  };
+
+  const handleSaveHero = () => {
+    const updatedHero = {
+      badge: heroBadge,
+      heading: heroHeading,
+      supportingMessage: heroSupportingMessage,
+      ctaText: heroCtaText,
+      heroPhotoSrc,
+    };
+    onSaveConfig({
+      ...config,
+      personal: {
+        ...config.personal,
+        girlfriendName,
+        yourName,
+        birthdayDate,
+        firstPhotoDate,
+      },
+      hero: updatedHero,
+      chapters,
+      loveLetter,
+      music,
+    });
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 3000);
+  };
+
   const handleSave = () => {
     const updated: BirthdayWebsiteConfig = {
       ...config,
@@ -96,7 +173,11 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
         firstPhotoDate,
       },
       hero: {
-        ...config.hero,
+        badge: heroBadge,
+        heading: heroHeading,
+        supportingMessage: heroSupportingMessage,
+        ctaText: heroCtaText,
+        heroPhotoSrc,
       },
       chapters,
       loveLetter,
@@ -120,6 +201,30 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
         setTimeout(() => setSavedSuccess(false), 2500);
       } catch (err) {
         console.warn('Image compression failed', err);
+      } finally {
+        e.target.value = '';
+      }
+    }
+  };
+
+  const handleSurprisePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const compressedUrl = await compressImageFile(file, 1280, 0.82);
+        onSaveConfig({
+          ...config,
+          surprise: {
+            ...config.surprise,
+            featuredPhoto: compressedUrl,
+          },
+        });
+        setSavedSuccess(true);
+        setTimeout(() => setSavedSuccess(false), 2500);
+      } catch (err) {
+        console.warn('Surprise photo upload error', err);
+      } finally {
+        e.target.value = '';
       }
     }
   };
@@ -366,13 +471,14 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
         <div className="flex border-b border-champagne/15 px-6 gap-2 bg-midnight/40 overflow-x-auto">
           {[
             { id: 'theme', label: '🌻 Atmosphere & Theme' },
-            { id: 'details', label: '1. Personal Details' },
-            { id: 'chapters', label: '2. Story Chapters & Dates' },
-            { id: 'photos', label: '3. Photos & Captions' },
-            { id: 'letter', label: '4. Love Letter' },
-            { id: 'music', label: '5. Background Music' },
-            { id: 'checklist', label: '6. Launch Checklist' },
-            { id: 'deploy', label: '7. Publish Guide' },
+            { id: 'hero', label: '✨ 1. Hero & Main Photo' },
+            { id: 'details', label: '2. Personal Details' },
+            { id: 'chapters', label: '3. Story Chapters & Dates' },
+            { id: 'photos', label: '4. Photos & Captions' },
+            { id: 'letter', label: '5. Love Letter' },
+            { id: 'music', label: '6. Background Music' },
+            { id: 'checklist', label: '7. Launch Checklist' },
+            { id: 'deploy', label: '8. Publish Guide' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -485,7 +591,217 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
             </div>
           )}
 
-          {/* TAB 1: Personal Details */}
+          {/* TAB 1: Hero Section & Main Photo */}
+          {activeTab === 'hero' && (
+            <div className="space-y-6 animate-fadeIn">
+              <div>
+                <h4 className="font-serif text-xl text-ivory mb-1">Hero Section & Main Photograph</h4>
+                <p className="text-xs text-ivory-muted/80 leading-relaxed font-sans">
+                  Personalize the first impression your girlfriend sees: her cherished main photograph, her name in cursive script, the top badge, and the heartfelt opening message.
+                </p>
+              </div>
+
+              {/* Main Photo Card & Uploader */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-midnight border border-champagne/25 space-y-4 shadow-lg">
+                <span className="font-cinzel text-xs text-champagne tracking-wider uppercase font-semibold block">
+                  Featured Hero Photograph
+                </span>
+
+                <div className="flex flex-col sm:flex-row items-center gap-5">
+                  {/* Photo Preview Thumbnail */}
+                  <div className="relative w-32 h-40 sm:w-36 sm:h-44 rounded-xl overflow-hidden border-2 border-champagne/40 bg-midnight-card shrink-0 shadow-xl group">
+                    <img
+                      key={heroPhotoSrc}
+                      src={heroPhotoSrc}
+                      alt="Hero preview"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/images/hero-photo.jpg';
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-midnight/80 to-transparent pointer-events-none" />
+                    <span className="absolute bottom-2 left-2 right-2 text-[10px] font-cinzel text-champagne text-center truncate">
+                      Main Photo
+                    </span>
+                  </div>
+
+                  {/* Upload Controls & Inputs */}
+                  <div className="flex-1 space-y-3 w-full">
+                    <div>
+                      <label className="block text-xs font-sans text-ivory-muted/90 mb-1.5 font-medium">
+                        Option A: Upload High-Resolution Photo From Your Device
+                      </label>
+                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-champagne text-midnight hover:bg-champagne-light text-xs font-cinzel tracking-wider uppercase font-semibold transition-all shadow-md shadow-champagne/20 hover:scale-105">
+                        <Upload className="w-4 h-4" />
+                        <span>Upload Photo From Computer / Phone</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onClick={(e) => { (e.target as HTMLInputElement).value = ''; }}
+                          onChange={handleHeroPhotoUpload}
+                        />
+                      </label>
+                      <span className="text-[10px] text-ivory-muted/60 block mt-1">
+                        Instantly optimized and saved directly to your browser persistent vault.
+                      </span>
+                    </div>
+
+                    <div className="border-t border-white/10 pt-3">
+                      <label className="block text-xs font-sans text-ivory-muted/90 mb-1 font-medium">
+                        Option B: Local Image Path
+                      </label>
+                      <input
+                        type="text"
+                        value={heroPhotoSrc}
+                        onChange={(e) => setHeroPhotoSrc(e.target.value)}
+                        placeholder="e.g. /images/hero-photo.jpg"
+                        className="w-full px-3 py-2 rounded-lg bg-midnight-card border border-champagne/20 text-xs text-ivory focus:border-champagne focus:outline-none font-mono"
+                      />
+                    </div>
+
+                    {/* Quick Presets */}
+                    <div className="pt-1">
+                      <span className="text-[10px] font-cinzel text-champagne/70 block mb-1.5">
+                        Quick Preset Photos in public/images/:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '🌻 Sunflower Sunset', path: '/images/sunflower-hero.jpg' },
+                          { label: '📸 Hero Photo', path: '/images/hero-photo.jpg' },
+                          { label: '✨ First Memory', path: '/images/first-photo.jpg' },
+                          { label: '💛 Milestone Photo', path: '/images/milestone-01.jpg' },
+                        ].map((preset) => (
+                          <button
+                            key={preset.path}
+                            type="button"
+                            onClick={() => setHeroPhotoSrc(preset.path)}
+                            className={`px-2.5 py-1 rounded-md text-[11px] font-sans transition-all border ${
+                              heroPhotoSrc === preset.path
+                                ? 'bg-champagne/20 border-champagne text-champagne-light font-medium'
+                                : 'bg-midnight-card border-white/10 text-ivory-muted/80 hover:border-champagne/30'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Text Fields */}
+              <div className="space-y-4">
+                {/* Girlfriend's Name with Script Preview */}
+                <div className="p-4 rounded-xl bg-midnight border border-champagne/20">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-cinzel tracking-wider text-champagne">
+                      Her Name / Nickname (Featured in Cursive Typography):
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    value={girlfriendName}
+                    onChange={(e) => setGirlfriendName(e.target.value)}
+                    placeholder="e.g. Keerthana, Maya, etc."
+                    className="w-full px-4 py-2.5 rounded-xl bg-midnight-card border border-champagne/25 text-ivory focus:border-champagne focus:outline-none font-serif text-base"
+                  />
+                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center gap-3">
+                    <span className="text-[11px] font-cinzel text-ivory-muted/60">Live Script Preview:</span>
+                    <span className="font-script text-2xl sm:text-3xl text-rose leading-none">
+                      {girlfriendName || '[HER NAME]'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Top Badge Text */}
+                <div className="p-4 rounded-xl bg-midnight border border-champagne/20">
+                  <label className="block text-xs font-cinzel tracking-wider text-champagne mb-1.5">
+                    Top Floating Badge:
+                  </label>
+                  <input
+                    type="text"
+                    value={heroBadge}
+                    onChange={(e) => setHeroBadge(e.target.value)}
+                    placeholder="e.g. MADE WITH LOVE, JUST FOR YOU or YOU ARE MY SUNSHINE"
+                    className="w-full px-4 py-2 rounded-xl bg-midnight-card border border-champagne/20 text-ivory focus:border-champagne focus:outline-none font-cinzel text-xs tracking-wider"
+                  />
+                  <span className="text-[10px] text-ivory-muted/60 block mt-1">
+                    Displays in the glowing pill badge at the very top of the hero section.
+                  </span>
+                </div>
+
+                {/* Main Heading */}
+                <div className="p-4 rounded-xl bg-midnight border border-champagne/20">
+                  <label className="block text-xs font-cinzel tracking-wider text-champagne mb-1.5">
+                    Main Birthday Heading:
+                  </label>
+                  <input
+                    type="text"
+                    value={heroHeading}
+                    onChange={(e) => setHeroHeading(e.target.value)}
+                    placeholder="e.g. Happy Birthday, My Love."
+                    className="w-full px-4 py-2.5 rounded-xl bg-midnight-card border border-champagne/20 text-ivory focus:border-champagne focus:outline-none font-serif text-lg"
+                  />
+                </div>
+
+                {/* Supporting Romantic Message */}
+                <div className="p-4 rounded-xl bg-midnight border border-champagne/20">
+                  <label className="block text-xs font-cinzel tracking-wider text-champagne mb-1.5">
+                    Romantic Supporting Quote / Message:
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={heroSupportingMessage}
+                    onChange={(e) => setHeroSupportingMessage(e.target.value)}
+                    placeholder="e.g. Of all the stories in this world, ours will always be my favourite."
+                    className="w-full px-4 py-2.5 rounded-xl bg-midnight-card border border-champagne/20 text-ivory focus:border-champagne focus:outline-none font-sans text-sm leading-relaxed resize-none"
+                  />
+                  <span className="text-[10px] text-ivory-muted/60 block mt-1">
+                    Displays in quotes directly above her photograph.
+                  </span>
+                </div>
+
+                {/* Button CTA Text */}
+                <div className="p-4 rounded-xl bg-midnight border border-champagne/20">
+                  <label className="block text-xs font-cinzel tracking-wider text-champagne mb-1.5">
+                    CTA Button Text:
+                  </label>
+                  <input
+                    type="text"
+                    value={heroCtaText}
+                    onChange={(e) => setHeroCtaText(e.target.value)}
+                    placeholder="e.g. ENTER OUR STORY"
+                    className="w-full px-4 py-2 rounded-xl bg-midnight-card border border-champagne/20 text-ivory focus:border-champagne focus:outline-none font-cinzel text-xs tracking-wider"
+                  />
+                </div>
+              </div>
+
+              {/* Bottom Actions */}
+              <div className="pt-2 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={onResetDefaults}
+                  className="inline-flex items-center gap-1.5 text-xs text-rose hover:underline"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Defaults</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSaveHero}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-champagne text-midnight font-cinzel text-xs tracking-wider uppercase font-semibold hover:bg-champagne-light shadow-lg shadow-champagne/20 hover:scale-105 transition-all"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>Save Hero Section</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: Personal Details */}
           {activeTab === 'details' && (
             <div className="space-y-4">
               <div>
@@ -639,6 +955,19 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-cinzel text-champagne/80 mb-1">
+                        Featured Romantic Quote (Italicized Quote on Timeline):
+                      </label>
+                      <input
+                        type="text"
+                        value={ch.quote || ''}
+                        onChange={(e) => handleChapterChange(ch.id, 'quote', e.target.value)}
+                        placeholder="e.g. Some moments seem ordinary when they happen. Later, they become the beginning of everything."
+                        className="w-full px-3 py-1.5 rounded-lg bg-midnight-card border border-champagne/30 text-xs text-champagne-light focus:border-champagne focus:outline-none font-serif italic"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-cinzel text-champagne/80 mb-1">
                         Description / Story Memory:
                       </label>
                       <textarea
@@ -646,6 +975,19 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
                         value={ch.description || ''}
                         onChange={(e) => handleChapterChange(ch.id, 'description', e.target.value)}
                         className="w-full px-3 py-1.5 rounded-lg bg-midnight-card border border-white/10 text-xs text-ivory focus:border-champagne focus:outline-none font-sans resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-cinzel text-champagne/80 mb-1">
+                        Closing Heart Note / Special Line (Optional):
+                      </label>
+                      <input
+                        type="text"
+                        value={ch.closingText || ''}
+                        onChange={(e) => handleChapterChange(ch.id, 'closingText', e.target.value)}
+                        placeholder="e.g. The spark that started our galaxy."
+                        className="w-full px-3 py-1.5 rounded-lg bg-midnight-card border border-white/10 text-xs text-ivory-muted/90 focus:border-champagne focus:outline-none font-sans"
                       />
                     </div>
                   </div>
@@ -676,6 +1018,17 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
                     Upload real photos, assign them to chapters, customize captions and dates, or add extra photos anytime.
                   </p>
                 </div>
+
+                {onOpenVault && (
+                  <button
+                    type="button"
+                    onClick={onOpenVault}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-champagne text-midnight text-xs font-cinzel tracking-wider uppercase font-semibold hover:bg-champagne-light transition-all shadow-md self-start sm:self-auto"
+                  >
+                    <Database className="w-3.5 h-3.5" />
+                    <span>Open Memory Vault</span>
+                  </button>
+                )}
               </div>
 
               <div id="photos-list-container" className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[50vh] overflow-y-auto pr-1">
@@ -718,11 +1071,12 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
                       <div className="w-12 h-12 rounded-lg bg-midnight-card border border-champagne/20 overflow-hidden shrink-0 relative flex items-center justify-center">
                         {photo.src ? (
                           <img
+                            key={photo.src}
                             src={photo.src}
                             alt={photo.caption}
                             className="w-full h-full object-cover"
                             onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
+                              (e.target as HTMLImageElement).src = '/images/hero-photo.jpg';
                             }}
                           />
                         ) : (
@@ -738,11 +1092,12 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
                             type="file"
                             accept="image/*"
                             className="hidden"
+                            onClick={(e) => { (e.target as HTMLInputElement).value = ''; }}
                             onChange={(e) => handlePhotoUpload(e, photo.id)}
                           />
                         </label>
                         <div className="text-[10px] text-ivory-muted/60 font-mono truncate mt-1">
-                          {photo.src}
+                          {photo.src.startsWith('data:') ? 'Custom Uploaded Photo (Saved in Vault)' : photo.src}
                         </div>
                       </div>
                     </div>
@@ -774,6 +1129,47 @@ export const CustomizerModal: React.FC<CustomizerModalProps> = ({
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Surprise Box Featured Photo Card */}
+              <div className="p-4 rounded-xl bg-midnight border border-champagne/30 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-lg bg-midnight-card border border-champagne/25 overflow-hidden shrink-0 flex items-center justify-center">
+                    {config.surprise?.featuredPhoto ? (
+                      <img
+                        key={config.surprise.featuredPhoto}
+                        src={config.surprise.featuredPhoto}
+                        alt="Surprise reveal photo"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/images/surprise-photo.jpg';
+                        }}
+                      />
+                    ) : (
+                      <Sparkles className="w-6 h-6 text-champagne" />
+                    )}
+                  </div>
+                  <div>
+                    <h5 className="font-cinzel text-xs text-champagne tracking-wider uppercase font-semibold">
+                      Grand Finale Surprise Photo
+                    </h5>
+                    <p className="text-[11px] text-ivory-muted/70 font-sans">
+                      The emotional climax photo revealed when she unwraps the birthday gift box.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-champagne text-midnight text-xs font-cinzel tracking-wider uppercase font-semibold hover:bg-champagne-light transition-all shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Update Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onClick={(e) => { (e.target as HTMLInputElement).value = ''; }}
+                    onChange={handleSurprisePhotoUpload}
+                  />
+                </label>
               </div>
 
               {/* Add Extra Photo Button */}

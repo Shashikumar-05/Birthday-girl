@@ -21,8 +21,16 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   onImageClick,
   priority = false,
 }) => {
+  const [prevSrc, setPrevSrc] = useState(src);
   const [error, setError] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // Instant reset when src prop changes (React recommended pattern for state adjustment on prop change)
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    setError(false);
+    setLoaded(false);
+  }
 
   // If no source is given or error occurred
   const showFallback = !src || error;
@@ -42,11 +50,18 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
           )}
 
           <img
+            key={src}
             src={src}
             alt={alt}
             loading={priority ? 'eager' : 'lazy'}
-            onLoad={() => setLoaded(true)}
-            onError={() => setError(true)}
+            onLoad={() => {
+              setLoaded(true);
+              setError(false);
+            }}
+            onError={() => {
+              setError(true);
+              setLoaded(false);
+            }}
             className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
               loaded ? 'opacity-100' : 'opacity-0'
             }`}
@@ -57,7 +72,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
         </>
       ) : (
         /* Agency-grade Luxury Placeholder */
-        <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-burgundy-dark/60 via-midnight-card to-midnight border border-champagne/20 relative group-hover:border-champagne/40 transition-colors duration-500">
+        <div className="w-full h-full min-h-[240px] flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-burgundy-dark/60 via-midnight-card to-midnight border border-champagne/20 relative group-hover:border-champagne/40 transition-colors duration-500">
           {/* Decorative Corner Ornaments */}
           <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-champagne/40" />
           <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-champagne/40" />
@@ -81,7 +96,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
           </h4>
 
           <p className="text-xs text-ivory-muted/60 tracking-wider max-w-[220px]">
-            Place your real photo in <code className="text-champagne/80 font-mono text-[10px]">public/images</code>
+            Upload via Personalize panel or place in <code className="text-champagne/80 font-mono text-[10px]">public/images</code>
           </p>
         </div>
       )}

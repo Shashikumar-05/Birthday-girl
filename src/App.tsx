@@ -13,6 +13,8 @@ import { MusicPlayer } from './components/MusicPlayer';
 import { Footer } from './components/Footer';
 import { PhotoLightbox } from './components/PhotoLightbox';
 import { CustomizerModal } from './components/CustomizerModal';
+import { InfiniteMemoryVault } from './components/InfiniteMemoryVault';
+import { loadVaultConfig, saveVaultConfig, clearVaultConfig } from './utils/vaultStorage';
 
 export const App: React.FC = () => {
   // Load configuration with persistent local storage
@@ -35,7 +37,30 @@ export const App: React.FC = () => {
 
   const [activeLightboxPhoto, setActiveLightboxPhoto] = useState<PhotoItem | null>(null);
   const [customizerOpen, setCustomizerOpen] = useState(false);
-  const [customizerInitialTab, setCustomizerInitialTab] = useState<'theme' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy'>('theme');
+  const [vaultOpen, setVaultOpen] = useState(false);
+  const [customizerInitialTab, setCustomizerInitialTab] = useState<'theme' | 'hero' | 'details' | 'chapters' | 'photos' | 'letter' | 'music' | 'checklist' | 'deploy'>('theme');
+
+  // Asynchronously hydrate full high-capacity photo configuration from IndexedDB vault
+  useEffect(() => {
+    let isMounted = true;
+    loadVaultConfig()
+      .then((vaultConfig) => {
+        if (isMounted && vaultConfig) {
+          setConfig(vaultConfig);
+        }
+      })
+      .catch((err) => {
+        console.warn('Vault storage initialization notice:', err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleOpenEditHero = () => {
+    setCustomizerInitialTab('hero');
+    setCustomizerOpen(true);
+  };
 
   const handleOpenAddChapter = () => {
     setCustomizerInitialTab('chapters');
@@ -43,8 +68,7 @@ export const App: React.FC = () => {
   };
 
   const handleOpenAddPhoto = () => {
-    setCustomizerInitialTab('photos');
-    setCustomizerOpen(true);
+    setVaultOpen(true);
   };
 
   const handleOpenEditLetter = () => {
@@ -65,14 +89,12 @@ export const App: React.FC = () => {
     document.documentElement.classList.add(`theme-${activeTheme}`);
   }, [activeTheme]);
 
-  // Sync state changes with localStorage
+  // Sync state changes with high-capacity IndexedDB vault & localStorage
   const handleSaveConfig = (newConfig: BirthdayWebsiteConfig) => {
     setConfig(newConfig);
-    try {
-      localStorage.setItem('cinematic_birthday_config', JSON.stringify(newConfig));
-    } catch {
-      // Ignore storage errors
-    }
+    saveVaultConfig(newConfig).catch((err) => {
+      console.error('[Vault] Save error:', err);
+    });
   };
 
   const handleToggleTheme = () => {
@@ -85,11 +107,7 @@ export const App: React.FC = () => {
 
   const handleResetDefaults = () => {
     setConfig(INITIAL_BIRTHDAY_DATA);
-    try {
-      localStorage.removeItem('cinematic_birthday_config');
-    } catch {
-      // Ignore
-    }
+    clearVaultConfig().catch((err) => console.warn('Clear vault notice:', err));
   };
 
   const scrollToSection = (id: string) => {
@@ -110,6 +128,7 @@ export const App: React.FC = () => {
         theme={activeTheme}
         onOpenCustomizer={() => setCustomizerOpen(true)}
         onToggleTheme={handleToggleTheme}
+        onOpenVault={() => setVaultOpen(true)}
       />
 
       <main className="relative z-10">
@@ -123,6 +142,7 @@ export const App: React.FC = () => {
           heroPhotoSrc={config.hero.heroPhotoSrc}
           theme={activeTheme}
           onEnterStory={() => scrollToSection('story')}
+          onEditHero={handleOpenEditHero}
         />
 
         {/* Live Birthday Countdown / Celebration Banner */}
@@ -191,10 +211,26 @@ export const App: React.FC = () => {
       {/* Personalization and Launch Checklist Modal */}
       {customizerOpen && (
         <CustomizerModal
+          key={customizerInitialTab}
           isOpen={customizerOpen}
           onClose={() => setCustomizerOpen(false)}
           config={config}
           initialTab={customizerInitialTab}
+          onSaveConfig={handleSaveConfig}
+          onResetDefaults={handleResetDefaults}
+          onOpenVault={() => {
+            setCustomizerOpen(false);
+            setVaultOpen(true);
+          }}
+        />
+      )}
+
+      {/* Infinite Memory Vault High-Capacity Modal */}
+      {vaultOpen && (
+        <InfiniteMemoryVault
+          isOpen={vaultOpen}
+          onClose={() => setVaultOpen(false)}
+          config={config}
           onSaveConfig={handleSaveConfig}
           onResetDefaults={handleResetDefaults}
         />

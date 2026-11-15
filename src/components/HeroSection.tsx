@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, Heart, Sparkles } from 'lucide-react';
+import { ArrowDown, Heart, Sparkles, Camera, Edit3 } from 'lucide-react';
 import { ImageWithFallback } from './ImageWithFallback';
 import { SunflowerIcon } from './SunflowerIcon';
 import type { ThemeMode } from '../types';
@@ -13,6 +13,7 @@ interface HeroSectionProps {
   heroPhotoSrc: string;
   theme?: ThemeMode;
   onEnterStory: () => void;
+  onEditHero?: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -24,6 +25,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   heroPhotoSrc,
   theme = 'sunflower',
   onEnterStory,
+  onEditHero,
 }) => {
   const isSunflower = theme === 'sunflower';
 
@@ -106,21 +108,49 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="w-full h-full"
               />
             </div>
+
+            {/* Quick Action Overlay: Edit Hero Photo & Text */}
+            {onEditHero && (
+              <button
+                type="button"
+                onClick={onEditHero}
+                className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-midnight/90 hover:bg-midnight text-champagne hover:text-champagne-light border border-champagne/40 backdrop-blur-md shadow-xl text-xs font-cinzel tracking-wider uppercase transition-all duration-300 hover:scale-105 hover:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne group"
+                title="Edit Hero Photo, Names & Message"
+                aria-label="Edit Hero Photo and Message"
+              >
+                <Camera className="w-3.5 h-3.5 text-champagne group-hover:scale-110 transition-transform" />
+                <span>Edit Photo</span>
+              </button>
+            )}
           </div>
 
           {/* Under-glow */}
           <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-burgundy/40 via-champagne/20 to-burgundy/40 opacity-50 blur-xl -z-10 group-hover:opacity-75 transition-opacity duration-700" />
         </div>
 
-        {/* Enter Our Story CTA Button */}
-        <button
-          onClick={onEnterStory}
-          className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-burgundy to-burgundy-dark hover:from-burgundy-light hover:to-burgundy text-champagne-light border border-champagne/40 shadow-xl shadow-burgundy/40 font-cinzel text-xs md:text-sm tracking-[0.25em] uppercase transition-all duration-300 hover:scale-105 hover:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne"
-        >
-          <Heart className="w-4 h-4 text-rose fill-rose/30 group-hover:fill-rose transition-colors duration-300" />
-          <span>{ctaText || 'ENTER OUR STORY'}</span>
-          <ArrowDown className="w-4 h-4 text-champagne group-hover:translate-y-1 transition-transform duration-300" />
-        </button>
+        {/* Buttons Row: Enter Story & Edit Hero Section */}
+        <div className="flex flex-wrap items-center justify-center gap-3.5">
+          <button
+            onClick={onEnterStory}
+            className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-burgundy to-burgundy-dark hover:from-burgundy-light hover:to-burgundy text-champagne-light border border-champagne/40 shadow-xl shadow-burgundy/40 font-cinzel text-xs md:text-sm tracking-[0.25em] uppercase transition-all duration-300 hover:scale-105 hover:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne"
+          >
+            <Heart className="w-4 h-4 text-rose fill-rose/30 group-hover:fill-rose transition-colors duration-300" />
+            <span>{ctaText || 'ENTER OUR STORY'}</span>
+            <ArrowDown className="w-4 h-4 text-champagne group-hover:translate-y-1 transition-transform duration-300" />
+          </button>
+
+          {onEditHero && (
+            <button
+              onClick={onEditHero}
+              className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-midnight-card/90 hover:bg-midnight-card text-champagne hover:text-champagne-light border border-champagne/30 hover:border-champagne/60 backdrop-blur-md font-cinzel text-xs tracking-wider uppercase transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-champagne shadow-lg"
+              title="Edit Her Name, Heading, Message & Photo"
+              aria-label="Edit Hero Section"
+            >
+              <Edit3 className="w-4 h-4 text-champagne" />
+              <span>Edit Hero Section</span>
+            </button>
+          )}
+        </div>
 
         {/* Elegant Scroll Indicator */}
         <div className="mt-16 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">

@@ -1,11 +1,21 @@
 /**
  * Client-side image compressor & downscaler.
  * Downscales gigantic phone camera images (12MP-48MP, 10MB-25MB) to high-quality
- * web-optimized images (max 1280px, ~120KB).
+ * web-optimized images (max 1600px for hero, 1280px for gallery, ~90-180KB).
  *
- * Prevents Chrome "Aw, Snap! Error code: Out of Memory" crashes by reducing
- * memory and heap consumption by over 98%!
+ * Prevents memory crashes, Out Of Memory errors, and localStorage overflow
+ * by reducing payload size by over 95% while keeping visual clarity crisp.
  */
+
+export function isImageFile(file: File): boolean {
+  if (file.type && file.type.startsWith('image/')) {
+    return true;
+  }
+  // Check extension if MIME type is missing from OS/browser file picker
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'heic', 'heif', 'avif'].includes(extension);
+}
+
 export function compressImageFile(
   file: File,
   maxDimension = 1280,
@@ -13,7 +23,7 @@ export function compressImageFile(
 ): Promise<string> {
   return new Promise((resolve) => {
     // If not an image, fallback to standard reader
-    if (!file.type.startsWith('image/')) {
+    if (!isImageFile(file)) {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = () => resolve('');
@@ -21,13 +31,21 @@ export function compressImageFile(
       return;
     }
 
-    const img = new Image();
     const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    // Enable cross-origin safety
+    img.crossOrigin = 'anonymous';
 
     img.onload = () => {
       URL.revokeObjectURL(url);
 
       let { width, height } = img;
+      if (width <= 0 || height <= 0) {
+        width = maxDimension;
+        height = maxDimension;
+      }
+
       if (width > maxDimension || height > maxDimension) {
         if (width > height) {
           height = Math.round((height * maxDimension) / width);
@@ -44,12 +62,12 @@ export function compressImageFile(
 
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        // High quality smoothing
+        // High quality rendering
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, width, height);
 
-        // Export as JPEG (universal compatibility & tiny payload)
+        // Export as JPEG (universal compatibility across Safari, Chrome, Edge, Firefox, iOS, Android)
         const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
         resolve(compressedDataUrl);
       } else {

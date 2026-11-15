@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Heart, Sliders, ChevronUp, Sparkles } from 'lucide-react';
+import { Menu, X, Heart, Sliders, ChevronUp, Sparkles, Camera } from 'lucide-react';
 import { SunflowerIcon } from './SunflowerIcon';
 import type { ThemeMode } from '../types';
 
@@ -8,6 +8,7 @@ interface NavigationProps {
   theme: ThemeMode;
   onOpenCustomizer: () => void;
   onToggleTheme: () => void;
+  onOpenVault?: () => void;
 }
 
 export const Navigation: React.FC<NavigationProps> = ({
@@ -15,6 +16,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   theme,
   onOpenCustomizer,
   onToggleTheme,
+  onOpenVault,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -139,10 +141,34 @@ export const Navigation: React.FC<NavigationProps> = ({
               <Sliders className="w-3.5 h-3.5 text-champagne" />
               <span>Personalize</span>
             </button>
+
+            {/* Quick Photo Vault Button */}
+            {onOpenVault && (
+              <button
+                onClick={onOpenVault}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-wider text-champagne-light bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-champagne shadow-sm"
+                title="Open Infinite Memory Vault to upload or manage photos"
+                aria-label="Open Memory Vault"
+              >
+                <Camera className="w-3.5 h-3.5 text-champagne" />
+                <span>Photo Vault</span>
+              </button>
+            )}
           </nav>
 
           {/* Mobile Menu & Quick Settings Buttons */}
           <div className="flex items-center gap-2.5 md:hidden">
+            {/* Mobile Photo Vault */}
+            {onOpenVault && (
+              <button
+                onClick={onOpenVault}
+                className="p-2 rounded-full text-champagne bg-midnight-card border border-champagne/25 focus:outline-none focus:ring-1 focus:ring-champagne"
+                title="Open Memory Vault"
+                aria-label="Open Photo Vault"
+              >
+                <Camera className="w-4 h-4" />
+              </button>
+            )}
             {/* Mobile Theme Toggle */}
             <button
               onClick={onToggleTheme}
